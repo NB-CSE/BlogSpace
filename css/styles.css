@@ -1,51 +1,55 @@
 /* ==========================================================================
-   BlogSpace – Professional Matte Charcoal / Dark Dimmed Theme
-   100% Non-White, Minimal, Authentic Human-Engineered Interface
+   BlogSpace – Minimal Warm Cream & Espresso Editorial Theme
+   Warm tactile cream canvas, organic stone borders, rich espresso typography
    ========================================================================== */
 
 :root {
-  /* Matte Charcoal & Slate System (Zero White, Zero Neon AI Glow) */
-  --bg-app: #15181e;              /* Deep matte slate canvas */
-  --bg-surface: #1c2028;          /* Solid card surface */
-  --bg-surface-hover: #222732;    /* Subtle hover contrast */
-  --bg-subtle: #181c23;           /* Header & secondary elements */
-  --bg-input: #11141a;            /* Input background */
+  /* Warm Cream & Espresso Palette */
+  --bg-app: #f6f3ea;              /* Minimal soothing warm cream canvas */
+  --bg-card: #fdfbf7;             /* Warm alabaster cream card surface */
+  --bg-card-hover: #ffffff;       /* Clean subtle hover contrast */
+  --bg-subtle: #ede7dc;           /* Secondary cream for pills/badges */
+  --bg-input: #faf7f0;            /* Warm input surface */
 
-  --border-subtle: #2b313d;       /* Crisp 1px matte border */
-  --border-muted: #3a4252;        /* Focused/hovered border */
-  --border-focus: #586579;        /* Clean non-neon focus ring */
+  --border-subtle: #e4ddcf;       /* Soft warm stone border */
+  --border-muted: #d0c7b6;        /* Focused/hovered border */
+  --border-focus: #282421;        /* Espresso ink focus outline */
 
-  /* Text & Typography (Muted, readable, eye-friendly) */
-  --text-primary: #e6edf3;        /* Headings & key text */
-  --text-body: #b1bac4;           /* High-contrast comfortable reading text */
-  --text-muted: #7d8590;          /* Secondary metadata & timestamps */
-  --text-faint: #59616d;          /* Counters & placeholders */
+  /* Text & Ink (Warm espresso charcoal) */
+  --text-primary: #1f1b18;        /* Headings & key titles */
+  --text-body: #423d38;           /* Legible, comfortable editorial body text */
+  --text-muted: #786f66;          /* Dates, reading times, tags */
+  --text-faint: #a0978c;          /* Placeholders & character counters */
 
-  /* Functional Real-World Accents */
-  --accent-btn-bg: #2d333f;       /* Solid charcoal button */
-  --accent-btn-hover: #373e4d;
-  --accent-btn-text: #f0f6fc;
+  /* Functional Accents */
+  --btn-primary-bg: #231f1c;      /* Rich espresso button */
+  --btn-primary-hover: #36302c;
+  --btn-primary-text: #f7f4ed;
 
-  --accent-green: #3fb950;
-  --accent-green-bg: #16261d;
-  --accent-green-border: #234d2f;
+  --btn-secondary-bg: #eae3d5;
+  --btn-secondary-hover: #dfd7c7;
+  --btn-secondary-text: #2c2825;
 
-  --accent-red: #f85149;
-  --accent-red-bg: #2d1819;
-  --accent-red-border: #562123;
+  --accent-green: #2d6647;
+  --accent-green-bg: #e8f2ec;
+  --accent-green-border: #c3decb;
 
-  --accent-amber: #d29922;
-  --accent-amber-bg: #292013;
-  --accent-amber-border: #4d381c;
+  --accent-red: #b33930;
+  --accent-red-bg: #faebe8;
+  --accent-red-border: #f0c5be;
+
+  --accent-amber: #92531b;
+  --accent-amber-bg: #fdf3e5;
+  --accent-amber-border: #ebd0ad;
 
   /* Typography */
   --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  /* Natural, non-neon shadows */
-  --shadow-flat: 0 1px 3px rgba(0, 0, 0, 0.4);
-  --shadow-lift: 0 4px 12px rgba(0, 0, 0, 0.5);
-  --shadow-modal: 0 16px 36px rgba(0, 0, 0, 0.7);
+  /* Natural diffused shadows */
+  --shadow-flat: 0 1px 3px rgba(35, 31, 28, 0.04);
+  --shadow-lift: 0 4px 12px rgba(35, 31, 28, 0.06);
+  --shadow-modal: 0 16px 36px rgba(35, 31, 28, 0.14);
 
   /* Clean geometric radii */
   --radius-xs: 4px;
@@ -54,7 +58,7 @@
   --radius-lg: 14px;
   --radius-pill: 9999px;
 
-  --transition-fast: 140ms ease;
+  --transition-fast: 150ms ease;
 }
 
 /* ==========================================================================
@@ -73,7 +77,7 @@ html {
 
 body {
   font-family: var(--font-sans);
-  background-color: var(--bg-app); /* 100% Non-White */
+  background-color: var(--bg-app); /* Minimal Cream */
   color: var(--text-body);
   line-height: 1.65;
   min-height: 100vh;
@@ -94,7 +98,8 @@ body {
    Header
    ========================================================================== */
 .app-header {
-  background: var(--bg-subtle);
+  background: rgba(246, 243, 234, 0.95);
+  backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
   position: sticky;
   top: 0;
@@ -120,9 +125,8 @@ body {
   width: 36px;
   height: 36px;
   border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-app);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -154,7 +158,7 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.45rem;
-  background-color: var(--bg-surface);
+  background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   padding: 0.35rem 0.8rem;
   border-radius: var(--radius-pill);
@@ -167,7 +171,7 @@ body {
 }
 
 .author-toggle-btn:hover {
-  background-color: var(--bg-surface-hover);
+  background-color: var(--bg-card-hover);
   border-color: var(--border-muted);
   color: var(--text-primary);
 }
@@ -244,11 +248,11 @@ body {
    Cards
    ========================================================================== */
 .card {
-  background: var(--bg-surface); /* 100% Non-White */
+  background: var(--bg-card);
   border-radius: var(--radius-md);
   border: 1px solid var(--border-subtle);
   box-shadow: var(--shadow-flat);
-  transition: border-color var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 
 .form-card {
@@ -348,7 +352,7 @@ body {
 }
 
 .prompt-pill:hover {
-  background: var(--bg-surface-hover);
+  background: var(--bg-card-hover);
   border-color: var(--border-muted);
   color: var(--text-primary);
 }
@@ -396,7 +400,7 @@ body {
   font-family: inherit;
   font-size: 0.95rem;
   color: var(--text-primary);
-  background-color: var(--bg-input); /* Non-White */
+  background-color: var(--bg-input);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 0.75rem 0.95rem;
@@ -412,6 +416,7 @@ body {
 .form-input:focus,
 .form-textarea:focus {
   border-color: var(--border-focus);
+  background-color: #ffffff;
 }
 
 .form-textarea {
@@ -462,14 +467,12 @@ body {
 }
 
 .btn-primary {
-  background: var(--accent-btn-bg);
-  color: var(--accent-btn-text);
-  border: 1px solid var(--border-muted);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
 }
 
 .btn-primary:hover {
-  background: var(--accent-btn-hover);
-  border-color: var(--text-muted);
+  background: var(--btn-primary-hover);
 }
 
 .btn-secondary {
@@ -479,25 +482,23 @@ body {
 }
 
 .btn-secondary:hover {
-  background-color: var(--bg-surface-hover);
+  background-color: var(--bg-subtle);
   border-color: var(--border-muted);
   color: var(--text-primary);
 }
 
 .btn-danger {
-  background-color: var(--accent-red-bg);
-  border-color: var(--accent-red-border);
-  color: var(--accent-red);
-}
-
-.btn-danger:hover {
   background-color: var(--accent-red);
   color: #ffffff;
 }
 
+.btn-danger:hover {
+  background-color: #962c24;
+}
+
 .btn-icon-secondary {
   padding: 0.35rem 0.65rem;
-  background-color: var(--bg-subtle);
+  background-color: transparent;
   border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   font-size: 0.75rem;
@@ -506,14 +507,14 @@ body {
 }
 
 .btn-icon-secondary:hover {
-  background-color: var(--bg-surface-hover);
+  background-color: var(--bg-subtle);
   border-color: var(--border-muted);
   color: var(--text-primary);
 }
 
 .btn-icon-danger {
   padding: 0.35rem 0.65rem;
-  background-color: var(--bg-subtle);
+  background-color: transparent;
   border: 1px solid var(--border-subtle);
   color: var(--accent-red);
   font-size: 0.75rem;
@@ -557,8 +558,7 @@ body {
 }
 
 .post-count-badge {
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
+  background-color: var(--bg-subtle);
   color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -577,7 +577,7 @@ body {
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  background-color: var(--bg-input);
+  background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 0.35rem 0.65rem;
@@ -607,7 +607,7 @@ body {
   font-family: inherit;
   font-size: 0.8rem;
   color: var(--text-body);
-  background-color: var(--bg-surface);
+  background-color: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 0.38rem 0.75rem;
@@ -623,7 +623,7 @@ body {
    Empty State
    ========================================================================== */
 .empty-state {
-  background: var(--bg-surface);
+  background: var(--bg-card);
   border: 1.5px dashed var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 3rem 2rem;
@@ -637,7 +637,6 @@ body {
 
 .empty-state-badge {
   background-color: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
   color: var(--text-muted);
   font-size: 0.75rem;
   font-weight: 600;
@@ -671,7 +670,7 @@ body {
   display: flex;
   align-items: flex-start;
   gap: 0.65rem;
-  background-color: var(--bg-subtle);
+  background-color: var(--bg-app);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-sm);
   padding: 0.75rem 0.85rem;
@@ -680,7 +679,7 @@ body {
 }
 
 .empty-prompt-card:hover {
-  background-color: var(--bg-surface-hover);
+  background-color: #ffffff;
   border-color: var(--border-muted);
 }
 
@@ -688,9 +687,8 @@ body {
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-muted);
+  background: var(--bg-subtle);
+  color: var(--text-body);
   font-size: 0.725rem;
   font-weight: 700;
   display: flex;
@@ -713,9 +711,8 @@ body {
 }
 
 .btn-sample-loader {
-  background: var(--accent-btn-bg);
-  border: 1px solid var(--border-muted);
-  color: var(--accent-btn-text);
+  background: var(--btn-primary-bg);
+  color: var(--btn-primary-text);
   padding: 0.6rem 1.25rem;
   font-size: 0.825rem;
   border-radius: var(--radius-pill);
@@ -723,8 +720,7 @@ body {
 }
 
 .btn-sample-loader:hover {
-  background: var(--accent-btn-hover);
-  border-color: var(--text-muted);
+  background: var(--btn-primary-hover);
 }
 
 /* ==========================================================================
@@ -737,7 +733,7 @@ body {
 }
 
 .post-card {
-  background: var(--bg-surface); /* Solid non-white surface */
+  background: var(--bg-card);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   padding: 1.6rem 2rem;
@@ -745,11 +741,12 @@ body {
   display: flex;
   flex-direction: column;
   gap: 0.85rem;
-  transition: border-color var(--transition-fast);
+  transition: all var(--transition-fast);
 }
 
 .post-card:hover {
   border-color: var(--border-muted);
+  box-shadow: var(--shadow-lift);
 }
 
 .post-card-header {
@@ -799,7 +796,6 @@ body {
   font-size: 0.725rem;
   color: var(--text-muted);
   background-color: var(--bg-subtle);
-  border: 1px solid var(--border-subtle);
   padding: 0.1rem 0.45rem;
   border-radius: var(--radius-pill);
   font-weight: 500;
@@ -861,9 +857,8 @@ body {
   display: flex;
   align-items: center;
   gap: 0.65rem;
-  background: var(--bg-surface);
-  border: 1px solid var(--border-muted);
-  color: var(--text-primary);
+  background: var(--text-primary);
+  color: var(--bg-card);
   padding: 0.75rem 1rem;
   border-radius: var(--radius-sm);
   box-shadow: var(--shadow-modal);
@@ -907,7 +902,7 @@ body {
 .modal-backdrop {
   position: fixed;
   inset: 0;
-  background-color: rgba(10, 12, 16, 0.75);
+  background-color: rgba(31, 27, 24, 0.45);
   backdrop-filter: blur(4px);
   z-index: 90;
   display: flex;
@@ -917,8 +912,8 @@ body {
 }
 
 .modal-box {
-  background: var(--bg-surface);
-  border: 1px solid var(--border-muted);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   max-width: 400px;
   width: 100%;
