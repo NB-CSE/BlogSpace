@@ -1,8 +1,7 @@
 /**
- * BlogSpace – Professional Personal Blogging Application
+ * BlogSpace – Personal Notebook & Publishing Application
  * 
- * Clean, modern client-side blogging platform with persistent Local Storage,
- * edit capability, and author-protected access ("bus me hi change kr saku").
+ * Clean, lightweight, client-side personal writing space with Local Storage persistence.
  */
 
 (function (global) {
@@ -10,7 +9,7 @@
 
   // --- Constants & Storage Keys ---
   const STORAGE_KEY = 'blogPosts';
-  const SEED_KEY = 'blogspace_has_seeded_v3';
+  const SEED_KEY = 'blogspace_has_seeded_v4';
   const AUTHOR_PIN_KEY = 'blogspace_author_pin';
   const AUTHOR_MODE_KEY = 'blogspace_author_unlocked';
   const DEFAULT_PIN = '1234';
@@ -19,36 +18,36 @@
   let memoryFallbackStorage = null;
   let currentSearchQuery = '';
 
-  // 5 Professional example posts
+  // 5 Human-written, authentic starter entries
   const INITIAL_STARTER_POSTS = [
     {
-      id: 'post-sample-01',
-      title: 'Daily Learning: Why I Started Writing Daily Notes',
+      id: 'entry-note-01',
+      title: 'Why I Started Keeping a Daily Notebook',
       content: 'I used to keep dozens of browser tabs open just to save interesting articles or quick thoughts. Half the time, I would completely forget why I saved them.\n\nA few days ago, I switched to writing short daily summaries here instead. It forces me to distill ideas into my own words and actually remember what I learned. A simple digital notebook makes a surprising difference.',
       createdAt: new Date(Date.now() - 1000 * 60 * 60 * 2).toISOString()
     },
     {
-      id: 'post-sample-02',
-      title: 'The Lost Art of Uninterrupted Focus',
-      content: 'In a world dominated by constant push notifications and endless browser tabs, sitting down for one uninterrupted hour of deep work feels almost like a superpower.\n\nI tried putting my phone in another room and closing Slack for just 45 minutes this morning. The clarity was incredible. We rarely have a lack of time; we usually have a surplus of distractions.',
+      id: 'entry-note-02',
+      title: 'The Quiet Value of Uninterrupted Focus',
+      content: 'In a world dominated by constant push notifications and endless browser tabs, sitting down for one uninterrupted hour of deep work feels almost like a superpower.\n\nI tried putting my phone in another room and closing chat apps for just 45 minutes this morning. The clarity was immediate. We rarely have a lack of time; we usually have a surplus of distractions.',
       createdAt: new Date(Date.now() - 1000 * 60 * 60 * 18).toISOString()
     },
     {
-      id: 'post-sample-03',
-      title: 'Building Without Overthinking: A Minimalist Approach',
+      id: 'entry-note-03',
+      title: 'Building Small: Why Minimal Software Lasts',
       content: 'The hardest part of building any software project is almost always getting started. We spend hours agonizing over tools, bundlers, frameworks, and deployment pipelines before writing a single useful line of code.\n\nBuilding this with pure browser APIs was a breath of fresh air. Fast, zero build steps, and instant feedback. Ship first, refine later.',
       createdAt: new Date(Date.now() - 1000 * 60 * 60 * 36).toISOString()
     },
     {
-      id: 'post-sample-04',
-      title: '3 Lessons From "Atomic Habits" That Changed My Workflow',
+      id: 'entry-note-04',
+      title: 'Three Lessons from Atomic Habits That Actually Stuck',
       content: 'I re-read James Clear\'s Atomic Habits this week. Three practical insights that stuck with me:\n\n1. You do not rise to the level of your goals; you fall to the level of your systems.\n2. Make good habits obvious and frictionless (e.g., keep your notebook open on your desk).\n3. Never miss twice. One missed day is an accident; two is the start of a new habit.',
       createdAt: new Date(Date.now() - 1000 * 60 * 60 * 54).toISOString()
     },
     {
-      id: 'post-sample-05',
-      title: 'My 30-Minute Morning Reset Routine',
-      content: 'There is something genuinely grounding about early mornings before the neighborhood wakes up. Brew a fresh cup of filter coffee, step outside for a brisk 30-minute walk with no podcasts or screens, and let your thoughts breathe.\n\nIt sets a calm, deliberate tone that carries through the entire workday.',
+      id: 'entry-note-05',
+      title: 'A Simple Morning Reset: Coffee and 30 Minutes of Silence',
+      content: 'There is something genuinely grounding about early mornings before the neighborhood wakes up. Brew a fresh cup of filter coffee, step outside for a brisk walk with no podcasts or screens, and let your thoughts breathe.\n\nIt sets a calm, deliberate tone that carries through the entire workday.',
       createdAt: new Date(Date.now() - 1000 * 60 * 60 * 72).toISOString()
     }
   ];
@@ -71,9 +70,9 @@
   // --- Author Mode & Security Management ---
 
   function isAuthorModeUnlocked() {
-    if (!isLocalStorageAvailable()) return true; // default in non-browser env
+    if (!isLocalStorageAvailable()) return true;
     const val = window.localStorage.getItem(AUTHOR_MODE_KEY);
-    return val !== 'false'; // default unlocked for owner
+    return val !== 'false';
   }
 
   function setAuthorMode(unlocked) {
@@ -132,7 +131,7 @@
       return true;
     } catch (err) {
       console.error('Storage quota exceeded or write failed:', err);
-      showToast('Storage error: Unable to save post locally.', 'danger');
+      showToast('Storage error: Unable to save entry locally.', 'danger');
       return false;
     }
   }
@@ -145,17 +144,17 @@
     const cleanContent = typeof content === 'string' ? content.trim() : '';
 
     if (!cleanTitle) {
-      errors.title = 'Post title cannot be empty.';
+      errors.title = 'Title cannot be empty.';
     } else if (cleanTitle.length < 3) {
-      errors.title = 'Post title must be at least 3 characters long.';
+      errors.title = 'Title must be at least 3 characters long.';
     } else if (cleanTitle.length > 120) {
-      errors.title = 'Post title cannot exceed 120 characters.';
+      errors.title = 'Title cannot exceed 120 characters.';
     }
 
     if (!cleanContent) {
-      errors.content = 'Post content cannot be empty.';
+      errors.content = 'Body text cannot be empty.';
     } else if (cleanContent.length < 5) {
-      errors.content = 'Post content must be at least 5 characters long.';
+      errors.content = 'Body text must be at least 5 characters long.';
     }
 
     return {
@@ -181,10 +180,7 @@
       return new Intl.DateTimeFormat('en-US', {
         month: 'short',
         day: 'numeric',
-        year: 'numeric',
-        hour: 'numeric',
-        minute: '2-digit',
-        hour12: true
+        year: 'numeric'
       }).format(date);
     } catch {
       return 'Recently';
@@ -207,7 +203,7 @@
       .replace(/'/g, '&#039;');
   }
 
-  // --- Post Operations (CRUD) ---
+  // --- Post Operations ---
 
   function createPost(rawTitle, rawContent) {
     const check = validatePost(rawTitle, rawContent);
@@ -239,9 +235,6 @@
     return { success: false, errors: { storage: 'Could not write to Local Storage.' } };
   }
 
-  /**
-   * Updates an existing post by ID ("change kr saku").
-   */
   function updatePost(id, rawTitle, rawContent) {
     if (!id) return { success: false, errors: { general: 'Missing post ID.' } };
 
@@ -254,7 +247,7 @@
     const index = posts.findIndex(p => p.id === id);
 
     if (index === -1) {
-      return { success: false, errors: { general: 'Post not found.' } };
+      return { success: false, errors: { general: 'Entry not found.' } };
     }
 
     posts[index] = {
@@ -269,7 +262,7 @@
       return { success: true, post: posts[index] };
     }
 
-    return { success: false, errors: { storage: 'Could not update post in Local Storage.' } };
+    return { success: false, errors: { storage: 'Could not update entry in Local Storage.' } };
   }
 
   function deletePost(id) {
@@ -297,10 +290,10 @@
       window.localStorage.setItem(SEED_KEY, 'true');
     }
     displayPosts();
-    showToast('5 example stories loaded.', 'success');
+    showToast('5 starter entries loaded.', 'success');
   }
 
-  // --- Rendering & UI Updates ---
+  // --- Rendering ---
 
   function updateAuthorModeUI() {
     if (typeof document === 'undefined') return;
@@ -308,17 +301,14 @@
     const isUnlocked = isAuthorModeUnlocked();
     const toggleBtn = document.getElementById('author-mode-toggle');
     const label = document.getElementById('author-mode-label');
-    const icon = document.getElementById('author-lock-icon');
 
-    if (toggleBtn && label && icon) {
+    if (toggleBtn && label) {
       if (isUnlocked) {
         toggleBtn.className = 'author-toggle-btn active';
-        label.textContent = 'Author Mode (Active)';
-        icon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/>';
+        label.textContent = 'Author Mode';
       } else {
         toggleBtn.className = 'author-toggle-btn locked';
-        label.textContent = 'Reader View (Locked)';
-        icon.innerHTML = '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/>';
+        label.textContent = 'Reader View';
       }
     }
   }
@@ -336,13 +326,11 @@
     let posts = getPosts();
     const isUnlocked = isAuthorModeUnlocked();
 
-    // Filter by search
     if (currentSearchQuery) {
       const q = currentSearchQuery.toLowerCase();
       posts = posts.filter(p => p.title.toLowerCase().includes(q) || p.content.toLowerCase().includes(q));
     }
 
-    // Sort
     const sortMode = sortSelect ? sortSelect.value : 'newest';
     if (sortMode === 'oldest') {
       posts = [...posts].sort((a, b) => new Date(a.createdAt) - new Date(b.createdAt));
@@ -352,13 +340,11 @@
       posts = [...posts].sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
     }
 
-    // Update count badge
     if (countBadge) {
       const count = posts.length;
-      countBadge.textContent = `${count} ${count === 1 ? 'story' : 'stories'}`;
+      countBadge.textContent = `${count} ${count === 1 ? 'entry' : 'entries'}`;
     }
 
-    // Empty state
     if (posts.length === 0) {
       emptyState.style.display = 'flex';
       container.innerHTML = '';
@@ -367,7 +353,6 @@
 
     emptyState.style.display = 'none';
 
-    // Render cards
     container.innerHTML = posts.map(post => {
       const dateText = formatDate(post.createdAt);
       const readEstimate = calculateReadingTime(post.content);
@@ -375,19 +360,14 @@
       const safeContent = escapeHTML(post.content);
       const updatedNotice = post.updatedAt ? `<span class="meta-divider">&bull;</span><span class="updated-tag">Edited</span>` : '';
 
-      // Only show Edit and Delete buttons if Author Mode is unlocked ("bus me hi change kr saku")
       const actionButtons = isUnlocked ? `
         <div class="post-card-actions">
           <button
             type="button"
             class="btn btn-icon-secondary edit-post-btn"
             data-id="${escapeHTML(post.id)}"
-            title="Edit story"
+            title="Edit entry"
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
-              <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
-            </svg>
             Edit
           </button>
           <button
@@ -395,18 +375,13 @@
             class="btn btn-icon-danger delete-post-btn"
             data-id="${escapeHTML(post.id)}"
             data-title="${safeTitle}"
-            title="Delete story"
+            title="Delete entry"
           >
-            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M3 6h18"/>
-              <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
-              <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
-            </svg>
             Delete
           </button>
         </div>
       ` : `
-        <span class="author-badge">Protected by Author</span>
+        <span class="author-badge">Author Verified</span>
       `;
 
       return `
@@ -415,14 +390,8 @@
             <div class="post-card-meta">
               <h3 class="post-title">${safeTitle}</h3>
               <div class="post-meta-details">
-                <span class="post-date">
-                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <circle cx="12" cy="12" r="10"/>
-                    <polyline points="12 6 12 12 16 14"/>
-                  </svg>
-                  ${dateText}
-                </span>
-                <span class="meta-divider" aria-hidden="true">&bull;</span>
+                <span class="post-date">${dateText}</span>
+                <span class="meta-divider">&bull;</span>
                 <span class="reading-time">${readEstimate}</span>
                 ${updatedNotice}
               </div>
@@ -432,7 +401,7 @@
           <div class="post-content">${safeContent}</div>
 
           <footer class="post-card-footer">
-            <span class="author-badge">✍️ Personal Note</span>
+            <span class="author-badge">Personal Note</span>
             ${actionButtons}
           </footer>
         </article>
@@ -451,25 +420,15 @@
     const toast = document.createElement('div');
     toast.className = `toast toast-${type}`;
     toast.setAttribute('role', 'status');
-
-    let icon = '';
-    if (type === 'success') {
-      icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>`;
-    } else if (type === 'danger') {
-      icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>`;
-    } else {
-      icon = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
-    }
-
-    toast.innerHTML = `${icon}<span>${escapeHTML(message)}</span>`;
+    toast.textContent = message;
     container.appendChild(toast);
 
     setTimeout(() => {
       toast.classList.add('toast-hiding');
       setTimeout(() => {
         if (toast.parentNode) toast.parentNode.removeChild(toast);
-      }, 200);
-    }, 3200);
+      }, 160);
+    }, 3000);
   }
 
   // --- Modal Helpers ---
@@ -480,7 +439,7 @@
     const desc = document.getElementById('delete-modal-desc');
 
     if (desc) {
-      desc.textContent = `Are you sure you want to delete "${title || 'this story'}"?`;
+      desc.textContent = `Are you sure you want to delete "${title || 'this entry'}"?`;
     }
 
     if (modal) {
@@ -513,7 +472,7 @@
     if (modal) modal.style.display = 'none';
   }
 
-  // --- Edit Mode Controller ---
+  // --- Edit Controller ---
 
   function startEditingPost(postId) {
     const posts = getPosts();
@@ -525,7 +484,6 @@
     const editIdInput = document.getElementById('editing-post-id');
     const formHeading = document.getElementById('create-post-heading');
     const formSubtitle = document.getElementById('create-post-subtitle');
-    const badgeIcon = document.getElementById('form-badge-icon');
     const publishText = document.getElementById('publish-btn-text');
     const cancelEditBtn = document.getElementById('cancel-edit-btn');
     const editIndicator = document.getElementById('editing-indicator');
@@ -545,10 +503,9 @@
       if (contentCounter) contentCounter.textContent = `${words} words · ${post.content.length} chars`;
     }
 
-    if (formHeading) formHeading.textContent = 'Edit Story';
-    if (formSubtitle) formSubtitle.textContent = 'Modify your story and save changes.';
-    if (badgeIcon) badgeIcon.textContent = '✏️';
-    if (publishText) publishText.textContent = 'Update Story';
+    if (formHeading) formHeading.textContent = 'Edit Entry';
+    if (formSubtitle) formSubtitle.textContent = 'Modify and save your changes.';
+    if (publishText) publishText.textContent = 'Save Changes';
     if (cancelEditBtn) cancelEditBtn.style.display = 'inline-flex';
     if (editIndicator) editIndicator.style.display = 'inline-flex';
     if (promptPills) promptPills.style.display = 'none';
@@ -563,7 +520,6 @@
     const editIdInput = document.getElementById('editing-post-id');
     const formHeading = document.getElementById('create-post-heading');
     const formSubtitle = document.getElementById('create-post-subtitle');
-    const badgeIcon = document.getElementById('form-badge-icon');
     const publishText = document.getElementById('publish-btn-text');
     const cancelEditBtn = document.getElementById('cancel-edit-btn');
     const editIndicator = document.getElementById('editing-indicator');
@@ -574,10 +530,9 @@
 
     if (editIdInput) editIdInput.value = '';
     if (form) form.reset();
-    if (formHeading) formHeading.textContent = 'Write Something New';
-    if (formSubtitle) formSubtitle.textContent = 'Draft your thought or pick an inspiration prompt below.';
-    if (badgeIcon) badgeIcon.textContent = '✍️';
-    if (publishText) publishText.textContent = 'Publish Story';
+    if (formHeading) formHeading.textContent = 'New Entry';
+    if (formSubtitle) formSubtitle.textContent = 'Write an essay, thought, or note.';
+    if (publishText) publishText.textContent = 'Publish Entry';
     if (cancelEditBtn) cancelEditBtn.style.display = 'none';
     if (editIndicator) editIndicator.style.display = 'none';
     if (promptPills) promptPills.style.display = 'flex';
@@ -585,7 +540,7 @@
     if (contentCounter) contentCounter.textContent = '0 words · 0 chars';
   }
 
-  // --- App Initialization & Event Wiring ---
+  // --- App Initialization ---
 
   function initializeApp() {
     if (typeof document === 'undefined') return;
@@ -597,11 +552,10 @@
 
     if (!storageActive) {
       if (statusDot) statusDot.className = 'status-dot error';
-      if (statusText) statusText.textContent = 'Session Only';
+      if (statusText) statusText.textContent = 'Session';
       if (warningBanner) warningBanner.style.display = 'flex';
     }
 
-    // Seed 5 starter posts if storage is empty
     if (storageActive) {
       const existing = window.localStorage.getItem(STORAGE_KEY);
       if (!existing || existing === '[]') {
@@ -612,10 +566,8 @@
       memoryFallbackStorage = [...INITIAL_STARTER_POSTS];
     }
 
-    // Update Author toggle state
     updateAuthorModeUI();
 
-    // DOM Elements
     const form = document.getElementById('post-form');
     const editIdInput = document.getElementById('editing-post-id');
     const titleInput = document.getElementById('post-title');
@@ -637,7 +589,6 @@
     const confirmDeleteBtn = document.getElementById('confirm-delete-btn');
     const deleteModal = document.getElementById('delete-modal');
 
-    // Author mode toggle & PIN modal elements
     const authorToggleBtn = document.getElementById('author-mode-toggle');
     const pinModal = document.getElementById('pin-modal');
     const pinInput = document.getElementById('author-pin-input');
@@ -645,7 +596,6 @@
     const cancelPinBtn = document.getElementById('cancel-pin-btn');
     const confirmPinBtn = document.getElementById('confirm-pin-btn');
 
-    // Live typing counters
     if (titleInput) {
       titleInput.addEventListener('input', () => {
         if (titleCounter) titleCounter.textContent = `${titleInput.value.length} / 120`;
@@ -668,27 +618,21 @@
       });
     }
 
-    // Author mode toggle click
     if (authorToggleBtn) {
       authorToggleBtn.addEventListener('click', () => {
         const currentlyUnlocked = isAuthorModeUnlocked();
         if (currentlyUnlocked) {
-          // Lock to Reader Mode
           setAuthorMode(false);
           updateAuthorModeUI();
           displayPosts();
-          showToast('Reader View activated. Editing locked.', 'info');
+          showToast('Reader View enabled. Editing locked.');
         } else {
-          // Open PIN dialog to unlock Author Mode
           openPinModal();
         }
       });
     }
 
-    // PIN Modal buttons
-    if (cancelPinBtn) {
-      cancelPinBtn.addEventListener('click', closePinModal);
-    }
+    if (cancelPinBtn) cancelPinBtn.addEventListener('click', closePinModal);
 
     if (confirmPinBtn) {
       confirmPinBtn.addEventListener('click', () => {
@@ -698,9 +642,9 @@
           updateAuthorModeUI();
           displayPosts();
           closePinModal();
-          showToast('Author Mode unlocked. You have full edit access.', 'success');
+          showToast('Author Mode unlocked.', 'success');
         } else {
-          if (pinError) pinError.textContent = 'Incorrect passcode. Try again.';
+          if (pinError) pinError.textContent = 'Incorrect passcode.';
           if (pinInput) pinInput.focus();
         }
       });
@@ -708,17 +652,13 @@
 
     if (pinInput) {
       pinInput.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
-          confirmPinBtn?.click();
-        }
+        if (e.key === 'Enter') confirmPinBtn?.click();
       });
     }
 
-    // Cancel edit clicks
     if (cancelEditBtn) cancelEditBtn.addEventListener('click', resetEditMode);
     if (cancelEditBadgeBtn) cancelEditBadgeBtn.addEventListener('click', resetEditMode);
 
-    // Prompt pills click
     if (promptPills) {
       promptPills.addEventListener('click', (e) => {
         const pill = e.target.closest('.prompt-pill');
@@ -739,7 +679,6 @@
       });
     }
 
-    // Empty state prompt cards
     if (emptyPrompts) {
       emptyPrompts.addEventListener('click', (e) => {
         const card = e.target.closest('.empty-prompt-card');
@@ -763,12 +702,8 @@
       });
     }
 
-    // Load 5 samples button
-    if (loadSamplesBtn) {
-      loadSamplesBtn.addEventListener('click', loadSamplePosts);
-    }
+    if (loadSamplesBtn) loadSamplesBtn.addEventListener('click', loadSamplePosts);
 
-    // Search input
     if (searchInput) {
       searchInput.addEventListener('input', () => {
         currentSearchQuery = searchInput.value.trim();
@@ -776,7 +711,6 @@
       });
     }
 
-    // Clear button
     if (clearBtn) {
       clearBtn.addEventListener('click', () => {
         if (editIdInput && editIdInput.value) {
@@ -797,7 +731,6 @@
       });
     }
 
-    // Form submit (Handles both Create AND Update)
     if (form) {
       form.addEventListener('submit', (e) => {
         e.preventDefault();
@@ -811,7 +744,6 @@
         if (titleInput) titleInput.classList.remove('has-error');
         if (contentInput) contentInput.classList.remove('has-error');
 
-        // Check if editing or creating
         if (editingId) {
           const result = updatePost(editingId, title, content);
           if (!result.success) {
@@ -826,7 +758,7 @@
             return;
           }
           resetEditMode();
-          showToast('Story updated successfully.', 'success');
+          showToast('Entry updated.', 'success');
         } else {
           const result = createPost(title, content);
           if (!result.success) {
@@ -849,17 +781,13 @@
           form.reset();
           if (titleCounter) titleCounter.textContent = '0 / 120';
           if (contentCounter) contentCounter.textContent = '0 words · 0 chars';
-          showToast('Story published successfully.', 'success');
+          showToast('Entry published.', 'success');
         }
       });
     }
 
-    // Sorting
-    if (sortSelect) {
-      sortSelect.addEventListener('change', displayPosts);
-    }
+    if (sortSelect) sortSelect.addEventListener('change', displayPosts);
 
-    // Card Edit & Delete Delegation
     if (container) {
       container.addEventListener('click', (e) => {
         const editBtn = e.target.closest('.edit-post-btn');
@@ -886,7 +814,6 @@
       });
     }
 
-    // Delete modal buttons
     if (cancelDeleteBtn) cancelDeleteBtn.addEventListener('click', closeDeleteModal);
 
     if (confirmDeleteBtn) {
@@ -895,9 +822,9 @@
           const ok = deletePost(pendingDeleteId);
           closeDeleteModal();
           if (ok) {
-            showToast('Story deleted.', 'info');
+            showToast('Entry deleted.');
           } else {
-            showToast('Could not delete story.', 'danger');
+            showToast('Could not delete entry.', 'danger');
           }
         }
       });
