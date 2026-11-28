@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="BlogSpace – A clean, professional personal blogging application with Local Storage persistence.">
+  <title>BlogSpace – Personal Notes & Stories</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- Main Application Wrapper -->
+  <div class="app-wrapper">
+    <!-- Application Header -->
+    <header class="app-header">
+      <div class="header-container">
+        <div class="brand-group">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <h1 class="brand-title">BlogSpace</h1>
+            <p class="brand-tagline">Personal thoughts, ideas & stories — saved on your device</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- Author / Owner Mode Toggle ("bus me hi change kr saku") -->
+          <button type="button" id="author-mode-toggle" class="author-toggle-btn active" title="Toggle Author Access (Lock / Unlock editing)">
+            <svg id="author-lock-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <span id="author-mode-label">Author Mode (Active)</span>
+          </button>
+
+          <div class="storage-badge" id="storage-status-badge" title="Browser Local Storage Status">
+            <span class="status-dot active" id="storage-status-dot"></span>
+            <span id="storage-status-text">Saved Locally</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Storage Warning Banner (hidden unless error) -->
+    <div id="storage-warning-banner" class="warning-banner" role="alert" style="display: none;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/>
+        <line x1="12" y1="9" x2="12" y2="13"/>
+        <line x1="12" y1="17" x2="12.01" y2="17"/>
+      </svg>
+      <span id="storage-warning-text">Local Storage is blocked. Posts will only persist for this session.</span>
+    </div>
+
+    <!-- Main Content Layout -->
+    <main class="main-content">
+      <!-- Create / Edit Post Section -->
+      <section class="section create-section" aria-labelledby="create-post-heading">
+        <div class="card form-card">
+          <div class="card-header">
+            <div class="card-title-group">
+              <span class="card-step-badge" id="form-badge-icon">✍️</span>
+              <div>
+                <h2 id="create-post-heading" class="card-title">Write Something New</h2>
+                <p id="create-post-subtitle" class="card-subtitle">Draft your thought or pick an inspiration prompt below.</p>
+              </div>
+            </div>
+            <!-- Indicator when actively editing an existing post -->
+            <div id="editing-indicator" class="editing-indicator" style="display: none;">
+              <span>Editing story</span>
+              <button type="button" id="cancel-edit-badge-btn" class="cancel-edit-x" title="Cancel Edit">&times;</button>
+            </div>
+          </div>
+
+          <!-- Quick Creative Prompt Pills -->
+          <div class="prompt-pills-wrapper" id="prompt-pills-wrapper">
+            <span class="prompt-label">💡 Inspiration:</span>
+            <div class="prompt-pills" id="prompt-pills">
+              <button type="button" class="prompt-pill" data-title="Daily Learning: " data-content="Today I learned about something fascinating that completely changed how I think about...">💡 Daily Learning</button>
+              <button type="button" class="prompt-pill" data-title="The Lost Art of Focus" data-content="In a world full of pings and tabs, finding one uninterrupted hour of deep work feels like a superpower...">☕ Deep Focus</button>
+              <button type="button" class="prompt-pill" data-title="Building Without Overthinking" data-content="The hardest part of any project is usually getting started. Here is how keeping things simple helped me make progress today...">🚀 Build Log</button>
+              <button type="button" class="prompt-pill" data-title="Book Takeaway: " data-content="I recently finished reading an eye-opening chapter that shared three key insights worth remembering...">📚 Book Note</button>
+              <button type="button" class="prompt-pill" data-title="Weekend Reset & Routine" data-content="Taking time on the weekend to disconnect, go for a walk, and reset creates so much energy for the week ahead...">🎯 Weekend Reset</button>
+            </div>
+          </div>
+
+          <form id="post-form" class="post-form" novalidate>
+            <!-- Hidden field for editing post ID -->
+            <input type="hidden" id="editing-post-id" value="" />
+
+            <!-- Post Title Field -->
+            <div class="form-group" id="title-group">
+              <div class="label-row">
+                <label for="post-title" class="form-label">
+                  Post Title <span class="required-star" aria-hidden="true">*</span>
+                </label>
+                <span class="char-counter" id="title-char-count">0 / 120</span>
+              </div>
+              <input
+                type="text"
+                id="post-title"
+                name="title"
+                class="form-input"
+                placeholder="What's on your mind today?"
+                maxlength="120"
+                autocomplete="off"
+                aria-describedby="title-error"
+              />
+              <span id="title-error" class="error-message" role="alert" aria-live="assertive"></span>
+            </div>
+
+            <!-- Post Content Field -->
+            <div class="form-group" id="content-group">
+              <div class="label-row">
+                <label for="post-content" class="form-label">
+                  Story / Content <span class="required-star" aria-hidden="true">*</span>
+                </label>
+                <span class="char-counter" id="content-stats">0 words · 0 chars</span>
+              </div>
+              <textarea
+                id="post-content"
+                name="content"
+                class="form-textarea"
+                rows="6"
+                placeholder="Write your story, notes, insights, or tutorials here..."
+                aria-describedby="content-error"
+              ></textarea>
+              <span id="content-error" class="error-message" role="alert" aria-live="assertive"></span>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div class="form-actions">
+              <button type="button" id="cancel-edit-btn" class="btn btn-secondary" style="display: none;">
+                Cancel Edit
+              </button>
+              <button type="button" id="clear-form-btn" class="btn btn-secondary">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                  <path d="M3 3v5h5"/>
+                </svg>
+                Clear
+              </button>
+              <button type="submit" id="publish-btn" class="btn btn-primary">
+                <svg id="publish-btn-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m5 12 7-7 7 7"/>
+                  <path d="M12 19V5"/>
+                </svg>
+                <span id="publish-btn-text">Publish Story</span>
+              </button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- Published Posts Section -->
+      <section class="section posts-section" aria-labelledby="published-posts-heading">
+        <div class="posts-section-header">
+          <div class="posts-title-wrapper">
+            <h2 id="published-posts-heading" class="section-title">Your Stories</h2>
+            <span class="post-count-badge" id="post-count-badge">0 stories</span>
+          </div>
+
+          <div class="posts-controls" id="posts-controls">
+            <!-- Real-time search filter -->
+            <div class="search-box">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="8"/>
+                <line x1="21" y1="21" x2="16.65" y2="16.65"/>
+              </svg>
+              <input type="text" id="posts-search" placeholder="Search stories..." class="search-input" aria-label="Search posts">
+            </div>
+
+            <!-- Sorting dropdown -->
+            <select id="posts-sort" class="sort-select" aria-label="Sort posts">
+              <option value="newest">Newest First</option>
+              <option value="oldest">Oldest First</option>
+              <option value="title">Title (A-Z)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Creative Empty State with 5 Examples -->
+        <div id="empty-state" class="empty-state" role="status">
+          <div class="empty-state-badge">✨ Blank Canvas</div>
+          <h3 class="empty-state-title">No blog posts yet</h3>
+          <p class="empty-state-text">Your timeline is clear. Write your own story above, or explore these <strong>5 creative ideas</strong> to get started:</p>
+
+          <!-- 5 Creative Example Prompts -->
+          <div class="empty-prompts-grid">
+            <div class="empty-prompt-card" data-prompt-id="1">
+              <div class="prompt-num">1</div>
+              <div class="prompt-card-content">
+                <strong>💡 Daily Learning</strong>
+                <p>One insight or concept you picked up recently that stuck with you.</p>
+              </div>
+            </div>
+
+            <div class="empty-prompt-card" data-prompt-id="2">
+              <div class="prompt-num">2</div>
+              <div class="prompt-card-content">
+                <strong>☕ The Lost Art of Focus</strong>
+                <p>How you carve out distraction-free time to do your best thinking.</p>
+              </div>
+            </div>
+
+            <div class="empty-prompt-card" data-prompt-id="3">
+              <div class="prompt-num">3</div>
+              <div class="prompt-card-content">
+                <strong>🚀 Building Simple Projects</strong>
+                <p>Why keeping software lightweight and minimal is so rewarding.</p>
+              </div>
+            </div>
+
+            <div class="empty-prompt-card" data-prompt-id="4">
+              <div class="prompt-num">4</div>
+              <div class="prompt-card-content">
+                <strong>📚 Key Book Insights</strong>
+                <p>Three practical rules from your favorite book that shaped your workflow.</p>
+              </div>
+            </div>
+
+            <div class="empty-prompt-card" data-prompt-id="5">
+              <div class="prompt-num">5</div>
+              <div class="prompt-card-content">
+                <strong>🎯 30-Minute Reset Routine</strong>
+                <p>Your favorite morning walk, coffee ritual, or peaceful weekend reset.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Instant Load 5 Samples Button -->
+          <button type="button" id="load-samples-btn" class="btn btn-sample-loader">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M12 2v4"/>
+              <path d="M12 18v4"/>
+              <path d="m4.93 4.93 2.83 2.83"/>
+              <path d="m16.24 16.24 2.83 2.83"/>
+              <path d="M2 12h4"/>
+              <path d="M18 12h4"/>
+              <path d="m4.93 19.07 2.83-2.83"/>
+              <path d="m16.24 7.76 2.83-2.83"/>
+            </svg>
+            Click to Load 5 Example Posts
+          </button>
+        </div>
+
+        <!-- Dynamic Posts Grid Container -->
+        <div id="posts-container" class="posts-grid" aria-live="polite">
+          <!-- Post cards will be dynamically injected here -->
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Author PIN Modal ("bus me hi change kr saku") -->
+  <div id="pin-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="pin-modal-title" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-icon-badge auth-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+        </svg>
+      </div>
+      <h3 id="pin-modal-title" class="modal-title">Author Authentication</h3>
+      <p class="modal-desc">
+        Enter your 4-digit author passcode to edit or delete stories. Only you have permission to modify posts.
+      </p>
+      <div class="form-group" style="width: 100%;">
+        <input
+          type="password"
+          id="author-pin-input"
+          class="form-input pin-input"
+          maxlength="8"
+          placeholder="Enter Passcode (Default: 1234)"
+          autocomplete="off"
+        />
+        <span id="pin-error" class="error-message" role="alert"></span>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancel-pin-btn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirm-pin-btn" class="btn btn-primary">Unlock</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="delete-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delete-modal-title" style="display: none;">
+    <div class="modal-box">
+      <div class="modal-icon-badge" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 6h18"/>
+          <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+          <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+          <line x1="10" y1="11" x2="10" y2="17"/>
+          <line x1="14" y1="11" x2="14" y2="17"/>
+        </svg>
+      </div>
+      <h3 id="delete-modal-title" class="modal-title">Delete Story</h3>
+      <p class="modal-desc" id="delete-modal-desc">
+        Are you sure you want to delete this story? This will permanently remove it from your device.
+      </p>
+      <div class="modal-actions">
+        <button type="button" id="cancel-delete-btn" class="btn btn-secondary">Keep Story</button>
+        <button type="button" id="confirm-delete-btn" class="btn btn-danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script src="js/app.js"></script>
+</body>
+</html>
