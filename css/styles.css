@@ -1,34 +1,34 @@
 /* ==========================================================================
-   BlogSpace – Minimal Warm Cream & Espresso Editorial Theme
-   Warm tactile cream canvas, organic stone borders, rich espresso typography
+   BlogSpace – Authentic Warm Beige & Espresso Editorial Theme
+   Warm tactile beige canvas, soft stone borders, rich espresso typography
    ========================================================================== */
 
 :root {
-  /* Warm Cream & Espresso Palette */
-  --bg-app: #f6f3ea;              /* Minimal soothing warm cream canvas */
-  --bg-card: #fdfbf7;             /* Warm alabaster cream card surface */
-  --bg-card-hover: #ffffff;       /* Clean subtle hover contrast */
-  --bg-subtle: #ede7dc;           /* Secondary cream for pills/badges */
-  --bg-input: #faf7f0;            /* Warm input surface */
+  /* Warm Beige & Sand Palette */
+  --bg-app: #ece4d8;              /* Distinctive, rich warm beige canvas */
+  --bg-card: #f7f2ea;             /* Soft sandy ivory card surface */
+  --bg-card-hover: #fbf8f2;       /* Natural gentle contrast on hover */
+  --bg-subtle: #ded4c3;           /* Secondary beige for pills/badges */
+  --bg-input: #f9f5ed;            /* Warm beige input surface */
 
-  --border-subtle: #e4ddcf;       /* Soft warm stone border */
-  --border-muted: #d0c7b6;        /* Focused/hovered border */
-  --border-focus: #282421;        /* Espresso ink focus outline */
+  --border-subtle: #d8cdbc;       /* Warm toasted beige border */
+  --border-muted: #c4b7a3;        /* Focused/hovered border */
+  --border-focus: #221e1b;        /* Espresso ink focus outline */
 
   /* Text & Ink (Warm espresso charcoal) */
   --text-primary: #1f1b18;        /* Headings & key titles */
-  --text-body: #423d38;           /* Legible, comfortable editorial body text */
-  --text-muted: #786f66;          /* Dates, reading times, tags */
-  --text-faint: #a0978c;          /* Placeholders & character counters */
+  --text-body: #443e39;           /* Legible, comfortable editorial body text */
+  --text-muted: #796e63;          /* Dates, reading times, tags */
+  --text-faint: #9c9184;          /* Placeholders & character counters */
 
   /* Functional Accents */
-  --btn-primary-bg: #231f1c;      /* Rich espresso button */
+  --btn-primary-bg: #221e1b;      /* Rich espresso button */
   --btn-primary-hover: #36302c;
-  --btn-primary-text: #f7f4ed;
+  --btn-primary-text: #f7f2ea;
 
-  --btn-secondary-bg: #eae3d5;
-  --btn-secondary-hover: #dfd7c7;
-  --btn-secondary-text: #2c2825;
+  --btn-secondary-bg: #ded4c3;
+  --btn-secondary-hover: #d1c5b2;
+  --btn-secondary-text: #221e1b;
 
   --accent-green: #2d6647;
   --accent-green-bg: #e8f2ec;
@@ -98,7 +98,7 @@ body {
    Header
    ========================================================================== */
 .app-header {
-  background: rgba(246, 243, 234, 0.95);
+  background: rgba(236, 228, 216, 0.95);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border-subtle);
   position: sticky;
